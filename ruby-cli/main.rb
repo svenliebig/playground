@@ -1,17 +1,20 @@
 # hello
 
 require 'io/console'
+require_relative './models/character'
 
-slots = [false, false, false] # false = available, true = used
+@character = Character.new(3)
 
 def clear_screen
   print "\e[2J\e[f" # Clear screen and move cursor to top-left
 end
 
-def draw(slots)
+def draw
   clear_screen
 
   puts 'Spell Slots Status:'
+
+  slots = @character.status
   slots.each_with_index do |used, i|
     print "Slot #{i + 1}: "
     print used ? '●' : '○'
@@ -20,30 +23,16 @@ def draw(slots)
   puts "\nPress S to use a slot, R to regain a slot, Q to quit."
 end
 
-draw(slots)
+draw
 
 loop do
   char = $stdin.getch.upcase
 
   case char
   when 'S'
-    # Use first available slot
-    index = slots.index(false)
-    if index
-      slots[index] = true
-    else
-      puts 'No available slots to use!'
-      sleep 1
-    end
+    @character.use_slot
   when 'R'
-    # Regain first used slot
-    index = slots.index(true)
-    if index
-      slots[index] = false
-    else
-      puts 'All slots are already available!'
-      sleep 1
-    end
+    @character.refill_slot
   when 'Q'
     puts 'End the application'
     break
@@ -52,5 +41,5 @@ loop do
     sleep 1
   end
 
-  draw(slots)
+  draw
 end
